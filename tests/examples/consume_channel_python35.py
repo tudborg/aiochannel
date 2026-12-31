@@ -4,7 +4,7 @@ from aiochannel import Channel
 
 
 class SimpleUsageTest(unittest.TestCase):
-    def test(Self):
+    def test(self):
 
         async def main(loop):
             async def producer(ch):

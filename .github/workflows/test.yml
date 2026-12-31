@@ -45,3 +45,30 @@ jobs:
           TOXENV: ${{ matrix.toxenv }}
         run: |
           poetry run tox
+
+  locked-dependencies:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - name: Install Poetry
+        run: python -m pip install poetry==2.5.4
+      - name: Validate lockfile
+        run: poetry check --lock
+      - name: Install locked development dependencies
+        env:
+          POETRY_INSTALLER_RE_RESOLVE: "false"
+        run: poetry sync --with dev
+      # Run Pylint directly: Pylama needs pkg_resources, which locked setuptools no longer ships.
+      - name: Lint with locked Pylint
+        run: |
+          poetry run pylint --version
+          poetry run pylint --errors-only aiochannel tests
+      - name: Test with locked dependencies
+        run: poetry run pytest -v --codeblocks
